@@ -76,8 +76,8 @@ Still stuck? Check [[Debugging]] for the method, or ask in the [Discord](https:/
 | `warning C4717: recursive on all control paths` | A no-return call swallowed the next function (often the CRT thread start) | Seed the swallowed function and re-run disasm. See [no-return call](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/pipeline/02-disassembly.md#a-no-return-call-swallows-the-next-function) |
 | Only `.obj` files in a `*.dir` folder (e.g. `xbox_kernel.dir`) | That's CMake/MSBuild's temp build folder: one `.obj` per `.c`, later packed into a `.lib` | **Normal.** Source is still in `src/`. Edit there. The `.dir` folder can be deleted; the next build remakes it |
 | Build very slow / huge objects | Normal: millions of lines of C | Use Release. Template already sets `/bigobj` |
-| Build uses one CPU core | MSVC compiles one file at a time without `/MP`. `cmake --build --parallel` only runs separate projects side by side | Add `/MP` next to `/bigobj` in your `CMakeLists.txt` (the template has it from 536f63b) |
-| Everything compiles in minutes, then one `recomp_NNNN.c` takes hours | One generated function the MSVC optimiser chokes on | Let it finish once; it only rebuilds when that file changes. Untested shortcut: `set_source_files_properties(src/recomp/gen/recomp_NNNN.c PROPERTIES COMPILE_OPTIONS /O1)` (Marvel Nemesis: one file took 2.5 h) |
+| Build uses one CPU core | MSVC compiles one file at a time without `/MP`. `cmake --build --parallel` only runs separate projects side by side | Add `/MP` next to `/bigobj` in your game's `CMakeLists.txt` |
+| Everything compiles in minutes, then one `recomp_NNNN.c` takes hours | One generated function the MSVC optimiser chokes on | Re-run `tools.recomp` with `--split-functions 1000`: it cuts huge functions into chunks that compile in seconds (ten games built in 1–4 min, see [function splitting](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/function-splitting.md)). Marvel Nemesis without it: one file took 2.5 h |
 
 ---
 
