@@ -1,31 +1,36 @@
-**xboxrecomp**
+**xboxrecomp v0.19.0**
 
 - [[Home]]
 
-**Start**
+**Start here**
 - [[Is This For Me]]
 - [[Set Up Your PC]]
-- [[Your First Run]]
-- [[Game Repo Workflow]]
-- [[Getting Started]]
+- [[Practice Without a Game]]
 
-**When things break**
-- [[Common Issues]]
-- [[Debugging]]
-- [[Crash Address Cheat Sheet]]
-- [[Road to the Title Screen]]
-- [[Asking for Help]]
+**Make your port**
+- [[Pick Your Game]]
+- [[Recompile Your Game]]
+- [[Run Your Game]]
+- [[Get to the Title Screen]]
+- [[Put Your Port on GitHub]]
 
-**Learn**
+**When something goes wrong**
+- [[Fix a Problem]]
+- [[Find Out Why It Crashes]]
+- [[Look Up a Crash Address]]
+- [[Ask for Help]]
+
+**Learn more**
 - [[How It Works]]
-- [[Choosing a Game]]
-- [[Environment Variables]]
-- [[Tools]]
-- [[xboxrecomp CLI]]
-- [[Glossary]]
-- [[FAQ]]
+- [[Game Switches]]
+- [[What Each Tool Does]]
+- [[Build With xbr]]
+- [[Words Explained]]
+- [[Common Questions]]
+- [[Every Doc in Plain Words]]
+- [[New in This Release]]
 
 **Help out**
-- [[Contributing]]
+- [[Share Your Fixes]]
 
-[Discord](https://discord.gg/CRpzGWZFcu) · [Repo](https://github.com/sp00nznet/xboxrecomp)
+[Discord](https://discord.gg/CRpzGWZFcu) · [xboxrecomp on GitHub](https://github.com/sp00nznet/xboxrecomp)

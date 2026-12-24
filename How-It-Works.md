@@ -1,57 +1,84 @@
 # How It Works
 
-> **Level:** Beginner · **Read:** 5 min · New words? See the [[Glossary]].
+> **Level:** Beginner · **Read:** 5 min
 
-**Short version:** Python tools read the Xbox game's x86 code and write it out as C. That C is compiled together with xboxrecomp's runtime libraries, which stand in for the Xbox hardware and kernel.
+**xboxrecomp writes the game's Xbox code out again as C, and gives that C something to stand on: a set of parts that act like an Xbox.** You build the two together, and get one normal Windows program.
 
-## The pipeline
+## From .xbe to .exe
 
-**XBE → parse → find functions → label libraries → calling conventions → lift to C → build with the runtime libraries → native `.exe`**
+| Step | What happens | The tool |
+|---|---|---|
+| **Read** | Opens the `.xbe` and lists what is in it: its parts, its start point, and what it needs from the Xbox | `xbe_parser` |
+| **Find** | Goes through the code, and works out where every function starts and ends | `disasm` |
+| **Recognise** | Spots code that many games share, such as Microsoft's own libraries | `func_id` |
+| **Work out** | Finds out how functions pass values to each other | `abi_analysis` |
+| **Translate** | Writes every function as C | `recomp` |
+| **Build** | Turns the C into an `.exe`, together with the parts that act like an Xbox | CMake and Visual Studio |
 
-Each step is one tool. See [[Tools]].
+`recompile.cmd` runs all of these for you. [[What Each Tool Does]] says more about each one.
 
-## The runtime libraries
+## One function, before and after
 
-Your game links these. No emulator runs.
+This is Xbox code that adds two numbers, the way a processor sees it:
 
-| Library | Stands in for |
+```asm
+mov  eax, [ebp+8]
+add  eax, [ebp+0Ch]
+ret
+```
+
+This is the same function after the translation:
+
+```c
+eax = MEM32(ebp + 8);
+eax = eax + MEM32(ebp + 0xC);
+esp += 4; return;
+```
+
+Every instruction becomes a line or two of C that does exactly the same. The processor's registers (`eax`, `ebp`, `esp`) become variables, and the Xbox's memory becomes one big block that `MEM32` reads from. It isn't pretty, but it's real code: you can read it, change it, and build it again.
+
+## What stands in for the Xbox
+
+The game's code keeps asking for things that only an Xbox has. These parts of xboxrecomp answer:
+
+| On an Xbox | On your PC |
 |---|---|
-| `xbox_kernel` | Xbox kernel → host OS (all 371 ordinals routed). Also the NV2A pushbuffer executor |
-| `xbox_d3d8` | Xbox D3D8 → D3D11 (Windows) or OpenGL 3.3 (Linux/macOS) |
-| `xbox_dsound` | DirectSound → software mixer |
-| `xbox_apu` | MCPX audio chip (from xemu, LGPL) |
-| `xbox_nv2a` | NV2A GPU registers and push buffer |
-| `xbox_input` | Gamepad → XInput / SDL; keyboard as pad 1 |
-| `xbox_usb` | USB host controllers, so the game finds a pad |
-| `xbox_video` | Movie playback (Media Foundation on Windows) |
+| 64 MB of memory, with everything at fixed addresses | The same 64 MB, at the same addresses |
+| The system software (the *kernel*): files, threads, clocks | Your own system does it, through a translator |
+| The graphics chip | Your graphics card, or a copy of the chip written in software |
+| The sound chip | A copy of the chip written in software |
+| Controllers | Your controller or your keyboard |
+| Movie files | Your system's own video player |
 
-Full detail: [src/README.md](https://github.com/sp00nznet/xboxrecomp/blob/main/src/README.md).
+There is no emulator in your `.exe`. The game's own code runs directly on your processor.
 
-## Key ideas
+## Why it doesn't work the first time
 
-- **Registers are globals.** `eax`, `esp` and friends are thread-local variables. Every lifted function is `void f(void)`. → [register-model.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/register-model.md)
-- **Xbox memory at Xbox addresses.** 64 MB is mapped at the original addresses, plus mirror views that alias the same pages. Uses `CreateFileMapping`, not `VirtualAlloc` (that only copies). → [memory-layout.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/memory-layout.md)
-- **Indirect calls go through a table.** `call [eax+0x10]` has no target at compile time. `RECOMP_ICALL` looks the address up: manual overrides first, then the generated dispatch table, then the kernel bridge. The hardest 10% of any port. → [indirect-calls.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/indirect-calls.md)
-- **Kernel calls are bridged.** Each kernel import gets a fake address that routes to a `bridge_*` function. → [kernel-replacement.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/kernel-replacement.md)
-- **Graphics are translated.** D3D8 fixed-function and NV2A shaders become HLSL/GLSL, or the pushbuffer is executed directly. → [d3d-translation.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/d3d-translation.md), [pushbuffer-executor.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/pushbuffer-executor.md)
-- **SEH is detected and bridged.** → [seh-handling.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/seh-handling.md)
+- **Some functions are missed.** Many functions are only called through an address that the game works out while it runs. No tool can see all of those in advance. Your log shows which ones were missing, and `recompile.cmd` adds them.
+- **The hardware doesn't answer yet.** The game asks the graphics chip or the sound chip a question, and waits. Switches and small fixes give it an answer.
+- **Timing is different.** An Xbox has one processor, and does one thing at a time. A PC does many at once, and some games aren't ready for that.
+- **Something isn't there yet.** No two games use the Xbox in the same way, and now and then one needs a part that nobody has written yet.
 
-## Boot order (template `main.c`)
+Fixing these, one by one, is what [[Get to the Title Screen]] is about.
 
-1. Install the crash handler
-2. Load the XBE (kept in memory)
-3. `xbox_MemoryLayoutInit` — map sections
-4. `xbox_kernel_init` — fill the kernel thunk table
-5. `xbox_path_init`, `xbox_kernel_bridge_init`
-6. Set `g_esp` to the top of the Xbox stack
-7. `recomp_dispatch_init()`
-8. Call the game's entry point
+## Is this better than an emulator?
 
-## Why not just emulate?
+It's different. Both are good to have.
 
-- Native speed, no interpreter
-- Output is readable C you can patch and mod
-- Portable to any platform with a C compiler
-- A self-contained binary is good preservation
+| | An emulator, such as xemu | A recompiled port |
+|---|---|---|
+| **What it is** | One program that plays many games | One program for one game |
+| **How it runs the game** | Acts out a whole Xbox while you play | The game's code is already PC code |
+| **Work for each game** | Usually none | A lot |
+| **What you can change** | Little | Everything: you have the code |
 
-Microsoft did this first, for 360 back-compat. Study of their recompiler: [ms-fusion-recompiler.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/technical/ms-fusion-recompiler.md).
+Microsoft did something similar when the Xbox 360 played original Xbox games. A [study of how that worked](https://github.com/sp00nznet/xboxrecomp/blob/v0.19.0/docs/technical/ms-fusion-recompiler.md) is part of the docs.
+
+## Read more
+
+- [How Xbox memory is rebuilt](https://github.com/sp00nznet/xboxrecomp/blob/v0.19.0/docs/technical/memory-layout.md)
+- [How registers become C](https://github.com/sp00nznet/xboxrecomp/blob/v0.19.0/docs/technical/register-model.md)
+- [Functions that are called by address](https://github.com/sp00nznet/xboxrecomp/blob/v0.19.0/docs/technical/indirect-calls.md), the hardest part of any port
+- [How graphics are translated](https://github.com/sp00nznet/xboxrecomp/blob/v0.19.0/docs/technical/d3d-translation.md)
+
+**Next:** [[Game Switches]]

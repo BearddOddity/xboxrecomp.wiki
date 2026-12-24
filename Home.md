@@ -1,81 +1,70 @@
 # xboxrecomp Wiki
 
-**xboxrecomp turns an original Xbox game (`default.xbe`) into a native program** for Windows, Linux or macOS. No emulator. The game's x86 code is translated to C, then compiled.
+**Turn an original Xbox game you own into a program that runs on your PC.** These pages take you from the game's `default.xbe` file to your own PC port, one step at a time.
 
-- Community: [sp00nznet recomp Discord](https://discord.gg/CRpzGWZFcu)
-- Source: [sp00nznet/xboxrecomp](https://github.com/sp00nznet/xboxrecomp) · Version: see the [Changelog](https://github.com/sp00nznet/xboxrecomp/blob/main/README.md#changelog)
+- These pages match xboxrecomp **v0.19.0**. See what changed: [[New in This Release]]
+- Questions? Ask on the [sp00nznet recomp Discord](https://discord.gg/CRpzGWZFcu)
 
 > [!TIP]
-> **Brand new? Your first hour:**
-> 1. [[Is This For Me]] (3 min): what you need to know, what "done" looks like
-> 2. [[Set Up Your PC]] (20–40 min): install the tools and check them
-> 3. [[Your First Run]] (10 min): run the whole pipeline on a test file, **no game needed**
->
-> After that you're ready for a real game.
+> **New here? Start with these three pages:**
+> 1. [[Is This For Me]] (3 minutes): what you need, and what you'll get
+> 2. [[Set Up Your PC]] (30 to 60 minutes, mostly downloads): install the tools
+> 3. [[Practice Without a Game]] (15 minutes): go from an `.xbe` file to a working program, no game needed
 
-## Which page do I need?
+## From .xbe to PC port
 
-| I want to… | Go to |
-|---|---|
-| Know if I can do this | [[Is This For Me]] |
-| Install the tools | [[Set Up Your PC]] |
-| Try it without a game | [[Your First Run]] |
-| Pick a game | [[Choosing a Game]] |
-| Set up my game's repo | [[Game Repo Workflow]] |
-| Recompile my game | [[Getting Started]] |
-| Fix an error message | [[Common Issues]] |
-| Find out why it crashes | [[Debugging]] |
-| Understand a crash address | [[Crash Address Cheat Sheet]] |
-| Get from booting to the menu | [[Road to the Title Screen]] |
-| Ask someone | [[Asking for Help]] |
-| Send a fix back | [[Contributing]] |
+| Step | What you do | What you have when it's done |
+|---|---|---|
+| 1 | [[Set Up Your PC]] | A PC with all the tools |
+| 2 | [[Practice Without a Game]] | Proof that your setup works |
+| 3 | [[Pick Your Game]] | A game that makes a good first project |
+| 4 | [[Recompile Your Game]] | The game's code as C, built into an `.exe` |
+| 5 | [[Run Your Game]] | A first run, and a log that says what to fix |
+| 6 | [[Get to the Title Screen]] | The game's title screen, on your PC |
+| 7 | [[Put Your Port on GitHub]] | A safe copy of your work, ready to share |
+
+The first run almost always crashes. That is a normal part of the work: each crash shows you the next thing to fix.
+
+## Three rules
+
+> [!IMPORTANT]
+> 1. **Only use games you own.**
+> 2. **Never share game files.** No `.xbe` files, no disc images, no music, art or video from a game. Not on GitHub, not on Discord, not anywhere.
+> 3. **Give each game its own folder**, next to the xboxrecomp folder and never inside it. xboxrecomp itself stays the same for every game.
 
 ## All pages
 
-**Start**
-- [[Is This For Me]]: who it's for and what you'll need
-- [[Set Up Your PC]]: install Python, Git, CMake, a compiler
-- [[Your First Run]]: practice run, no game needed
-- [[Game Repo Workflow]]: **where your game's files go (read before a real game)**
-- [[Getting Started]]: from your XBE to a running `.exe`
+**Start here**
+- [[Is This For Me]]: what you need to know and have, and what to expect
+- [[Set Up Your PC]]: install the tools and download xboxrecomp
+- [[Practice Without a Game]]: do every step once on a tiny test file
 
-**When things break**
-- [[Common Issues]]: symptom → cause → fix, for every stage
-- [[Debugging]]: tools and the fix loop
-- [[Crash Address Cheat Sheet]]: read a crash report, look up the address
-- [[Road to the Title Screen]]: the bring-up stages and how to know each is done
-- [[Asking for Help]]: where to ask, plus a copy-paste template
+**Make your port**
+- [[Pick Your Game]]: which games are easier, and how to check yours
+- [[Recompile Your Game]]: from `default.xbe` to your first `.exe`
+- [[Run Your Game]]: start it, read its log, decide what to do next
+- [[Get to the Title Screen]]: the stages on the way, and how to pass each one
+- [[Put Your Port on GitHub]]: save and share your work safely
+
+**When something goes wrong**
+- [[Fix a Problem]]: find your error message or symptom, and what to do about it
+- [[Find Out Why It Crashes]]: read a crash report and make your first fix
+- [[Look Up a Crash Address]]: what the number in a crash report tells you
+- [[Ask for Help]]: where to ask, and what to put in your question
 
 **Learn more**
-- [[How It Works]]: pipeline, runtime libraries, key ideas
-- [[Choosing a Game]]: what makes a game easy or hard
-- [[Environment Variables]]: the `RECOMP_*` switches you'll use most
-- [[Tools]]: every pipeline tool
-- [[xboxrecomp CLI]]: `xbr` and `game.toml`
-- [[Glossary]]: every term in one table
-- [[FAQ]]
+- [[How It Works]]: what happens between the `.xbe` and your `.exe`
+- [[Game Switches]]: the settings that get a stuck game moving
+- [[What Each Tool Does]]: every tool that comes with xboxrecomp
+- [[Build With xbr]]: a separate tool that runs the steps for you, also on Linux and macOS
+- [[Words Explained]]: every technical word used here, in plain language
+- [[Common Questions]]: short answers to what people ask most
+- [[Every Doc in Plain Words]]: what each technical document covers
+- [[New in This Release]]: what v0.19.0 changed, and how to update
 
 **Help out**
-- [[Contributing]]: how to send fixes back
+- [[Share Your Fixes]]: send a fix back so every game gets it
 
-## The golden rules
+## Want the technical details?
 
-> [!IMPORTANT]
-> - **Only use games you own.** Never share XBEs, ISOs or game assets.
-> - **Your game lives in its own repo.** xboxrecomp stays game-agnostic. Each game is an opt-in project built from [`templates/new-game`](https://github.com/sp00nznet/xboxrecomp/tree/main/templates/new-game).
-> - **Fixes that help every game go back to xboxrecomp** through a fork and a pull request. You choose every file you send.
-
-## Where the full docs live
-
-This wiki is a map. The detailed docs stay in the repo, so they don't go stale:
-
-| Need | Doc |
-|---|---|
-| Every doc, plus a "by symptom" table | [docs/INDEX.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/INDEX.md) |
-| Long walkthrough | [docs/GETTING_STARTED.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/GETTING_STARTED.md) |
-| One guide per pipeline stage | [docs/pipeline/](https://github.com/sp00nznet/xboxrecomp/tree/main/docs/pipeline) |
-| Deep dives (ICALLs, SEH, D3D, NV2A…) | [docs/technical/](https://github.com/sp00nznet/xboxrecomp/tree/main/docs/technical) |
-| Xbox file formats | [docs/formats/](https://github.com/sp00nznet/xboxrecomp/tree/main/docs/formats) |
-| All `RECOMP_*` switches | [environment-variables.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/runtime/environment-variables.md) |
-| Using it as a decomp splitter | [docs/DECOMP.md](https://github.com/sp00nznet/xboxrecomp/blob/main/docs/DECOMP.md) |
-| Games already ported | [README: Projects Using This Toolkit](https://github.com/sp00nznet/xboxrecomp/blob/main/README.md#projects-using-this-toolkit) |
+This Wiki explains things in plain words. The documents inside the xboxrecomp project go deep: how memory is laid out, how graphics are translated, what every setting does. [[Every Doc in Plain Words]] lists each one with a sentence on what it is for.

@@ -1,110 +1,142 @@
 # Set Up Your PC
 
-> **Level:** Beginner · **Time:** 20–40 minutes (mostly downloads)
+> **Level:** Beginner · **Time:** 30 to 60 min, mostly downloads
 
-**TL;DR:** Install Python, Capstone, CMake, Git and a C compiler. Then [check that it all works](#check-that-it-all-works).
+**You install a few free tools, download xboxrecomp, and check that it all works.** You do this once per PC.
 
----
+These steps are for Windows 10 and 11. On another system, see [Linux and macOS](#linux-and-macos).
 
-## Windows (recommended)
+## Step 1: Open a terminal
 
-### Option A: one command per tool (winget)
+A terminal is a window where you type commands instead of clicking.
 
-Open **PowerShell** (Start menu → type "PowerShell"). Run these one at a time:
+1. Open the Start menu and type `PowerShell`.
+2. Open **Windows PowerShell**.
 
-1. Python:
-   ```
-   winget install -e --id Python.Python.3.12
-   ```
-2. Git:
-   ```
-   winget install -e --id Git.Git
-   ```
-3. CMake:
-   ```
-   winget install -e --id Kitware.CMake
-   ```
-4. Visual Studio 2022 with the C++ tools (big download, about 10–20 minutes):
-   ```
-   winget install -e --id Microsoft.VisualStudio.2022.Community --override "--add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended --passive"
-   ```
-5. **Close PowerShell and open a new one**, so the new tools are found.
-6. Capstone (the disassembler library):
-   ```
-   py -3 -m pip install capstone
-   ```
-7. PowerShell 7, for running games and saving logs (the built-in PowerShell 5.1 saves logs the tools can't read):
-   ```
-   winget install -e --id Microsoft.PowerShell
-   ```
-   Open it by typing `pwsh`. See [which shell](Common-Issues#which-shell-should-i-use).
+To run a command from this Wiki: copy it, right-click in the terminal to paste it, and press Enter. Run them one at a time, and wait until each one is done.
 
-### Option B: installers by hand
+## Step 2: Install the tools
 
-1. **Python 3.10+** from [python.org](https://www.python.org/downloads/). On the first screen, **tick "Add python.exe to PATH"**.
-2. **Git** from [git-scm.com](https://git-scm.com/download/win). Defaults are fine.
-3. **CMake** from [cmake.org](https://cmake.org/download/). Choose "Add CMake to the system PATH".
-4. **Visual Studio 2022 Community** from [visualstudio.microsoft.com](https://visualstudio.microsoft.com/vs/community/). In the installer, tick **"Desktop development with C++"**.
-5. Open a **new** terminal and run `py -3 -m pip install capstone`.
+`winget` is the installer that comes with Windows. If Windows asks whether an app may make changes, choose **Yes**.
 
----
+**Python** runs the xboxrecomp tools:
 
-## Linux
-
-From the xboxrecomp folder (after cloning it, below):
+<!-- skip: the test PC already has it -->
+```powershell
+winget install -e --id Python.Python.3.12
 ```
-bash tools/linux/install_deps.sh
-python3 -m pip install capstone
+
+**Git** downloads xboxrecomp, and later saves versions of your work:
+
+<!-- skip: the test PC already has it -->
+```powershell
+winget install -e --id Git.Git
 ```
-Uses apt, pacman or dnf. Needs sudo.
 
-## macOS
+**CMake** gets your project ready to build:
 
-From the xboxrecomp folder:
+<!-- skip: the test PC already has it -->
+```powershell
+winget install -e --id Kitware.CMake
 ```
-bash tools/macos/setup.sh
+
+**Visual Studio 2022** has the compiler, the program that turns C code into an `.exe`. This one is several gigabytes, so it takes a while:
+
+<!-- skip: the test PC already has it -->
+```powershell
+winget install -e --id Microsoft.VisualStudio.2022.Community --override "--wait --passive --add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended"
 ```
-This makes a Python venv and adds a `py` command, so the `py -3` commands in this wiki work as written.
 
----
+Now **close the terminal and open a new one**. A terminal only finds tools that were installed before you opened it.
 
-## Get xboxrecomp
+**Capstone** lets Python read processor code:
 
+```powershell
+py -3 -m pip install capstone
 ```
-git clone https://github.com/sp00nznet/xboxrecomp.git
+
+<details>
+<summary>Would you rather click through installers?</summary>
+
+1. [Python 3.10 or newer](https://www.python.org/downloads/). On the first screen, tick **Add python.exe to PATH**.
+2. [Git](https://git-scm.com/download/win). The default choices are fine.
+3. [CMake](https://cmake.org/download/). Choose **Add CMake to the system PATH**.
+4. [Visual Studio 2022 Community](https://visualstudio.microsoft.com/vs/community/). Tick **Desktop development with C++**.
+5. Open a new terminal and run `py -3 -m pip install capstone`.
+
+</details>
+
+## Step 3: Download xboxrecomp
+
+These commands make a folder called `C:\recomp` and download xboxrecomp into it:
+
+```powershell
+mkdir C:\recomp
+cd C:\recomp
+git clone -c advice.detachedHead=false --branch v0.19.0 https://github.com/sp00nznet/xboxrecomp.git
 cd xboxrecomp
 ```
 
-Planning to send fixes back? Clone **your fork** instead. See [[Game Repo Workflow]].
+`--branch v0.19.0` gets the release that these pages are written for. A short folder name like `C:\recomp` helps too: Windows has trouble with very long paths.
 
-## Check that it all works
+> [!TIP]
+> You run most commands from the xboxrecomp folder. Whenever you open a new terminal, go back there first:
+> ```powershell
+> cd C:\recomp\xboxrecomp
+> ```
 
-Run each line. Each should print a version, not an error:
+## Step 4: Check that it works
 
-```
+Run these four commands:
+
+```powershell
 py -3 --version
 git --version
 cmake --version
 py -3 -c "import capstone; print('capstone', capstone.__version__)"
 ```
 
-On Linux/macOS, use `python3` in place of `py -3`.
+Each one should answer with a version number, like this. Newer numbers are fine.
 
-Then run the fast test suite from the xboxrecomp folder (a few minutes):
+<!-- skip: versions differ -->
+```text
+Python 3.12.10
+git version 2.51.0.windows.1
+cmake version 4.1.1
+capstone 5.0.7
 ```
-py -3 -m pytest tools/ -q
-```
-You need `py -3 -m pip install pytest` first. A few **skipped** tests are normal. **Failed** tests are not: see [[Asking for Help]].
 
-## Something went wrong?
+The compiler gets its check on the next page, where you build your first program.
 
-| Problem | Fix |
+## If something goes wrong
+
+| You see | Do this |
 |---|---|
-| `py` not found | Use `python` (Microsoft Store Python) or reinstall from python.org with "Add to PATH" ticked |
-| `cmake` not found | Open a **new** terminal. Still missing? Reinstall with the PATH option |
-| `cl.exe` or MSVC not found at build time | Visual Studio is missing "Desktop development with C++". Open Visual Studio Installer → Modify → tick it |
-| `No module named capstone` | `py -3 -m pip install capstone` |
+| A tool "is not recognized", right after you installed it | Close the terminal and open a new one |
+| `py` is still not recognized | Type `python` wherever this Wiki says `py -3` |
+| `cmake` is still not recognized | Install it again by hand, and choose **Add CMake to the system PATH** |
+| `winget` is not recognized | Install **App Installer** from the Microsoft Store, or use the installers above |
+| `No module named capstone` | Run `py -3 -m pip install capstone` again |
+| Something else | [[Fix a Problem]], or [[Ask for Help]] |
 
-More: [[Common Issues]].
+## Linux and macOS
 
-**Next:** [[Your First Run]]
+The xboxrecomp tools run on Linux and macOS too, so you can turn a game into C there. The next part is different: in v0.19.0, the starter project that you build your game with is for Windows only.
+
+**The easiest way around that is [[Build With xbr]].** It is a separate tool that builds the Windows version of your game on Linux or macOS.
+
+To run the xboxrecomp tools themselves:
+
+- **Linux** (Python 3.10 or newer and Git from your package manager):
+  ```bash
+  git clone --branch v0.19.0 https://github.com/sp00nznet/xboxrecomp.git
+  cd xboxrecomp
+  python3 -m venv .venv
+  source .venv/bin/activate
+  python3 -m pip install capstone
+  ```
+- **macOS**: clone it the same way, then run `bash tools/macos/setup.sh` in the xboxrecomp folder.
+
+Where this Wiki says `py -3`, type `python3`. Where a path has `\`, type `/`.
+
+**Next:** [[Practice Without a Game]]
